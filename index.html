@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Тебе</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FFF8F5;
+    --bg-soft: #FFEEE8;
+    --rose: #E8A6AC;
+    --rose-deep: #C05C6B;
+    --text: #4A3235;
+    --text-soft: #8B6B6E;
+    --gold: #E3C8A0;
+    --white: #FFFFFF;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .display{
+    font-family: 'Fraunces', serif;
+  }
+
+  .bg-layer{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .bokeh{
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0.35;
+    animation: drift linear infinite;
+  }
+  .petal{
+    position: absolute;
+    width: 14px;
+    height: 18px;
+    background: var(--rose);
+    opacity: 0.45;
+    border-radius: 0 100% 0 100%;
+    animation: fall linear infinite;
+  }
+
+  @keyframes drift{
+    0%   { transform: translateY(0) translateX(0); }
+    50%  { transform: translateY(-40px) translateX(20px); }
+    100% { transform: translateY(0) translateX(0); }
+  }
+  @keyframes fall{
+    0%   { transform: translateY(-5vh) translateX(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.5; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(105vh) translateX(40px) rotate(200deg); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .bokeh, .petal { animation: none !important; }
+    *{ scroll-behavior: auto !important; }
+  }
+
+  .page{
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  section{
+    padding: 96px 0;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  section.visible{
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hero{
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 40px;
+    opacity: 1;
+    transform: none;
+  }
+  .hero-eyebrow{
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    color: var(--rose-deep);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    margin-bottom: 20px;
+  }
+  .hero-title{
+    font-size: clamp(42px, 12vw, 64px);
+    line-height: 1.05;
+    font-weight: 600;
+    color: var(--rose-deep);
+  }
+  .hero-sub{
+    margin-top: 24px;
+    font-size: 17px;
+    color: var(--text-soft);
+    line-height: 1.6;
+    max-width: 340px;
+  }
+  .hero-scroll{
+    margin-top: 64px;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    color: var(--text-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-scroll span{
+    display: inline-block;
+    animation: bob 2s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  .counter-section{
+    text-align: center;
+  }
+  .heartbeat{
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 28px;
+    position: relative;
+  }
+  .heartbeat svg{
+    width: 100%;
+    height: 100%;
+    animation: pulse 1.15s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes pulse{
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.12); }
+    40% { transform: scale(0.96); }
+    55% { transform: scale(1.08); }
+  }
+  .counter-heading{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(22px, 6vw, 28px);
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .counter-since{
+    font-size: 14px;
+    color: var(--text-soft);
+    margin-bottom: 40px;
+  }
+  .counter-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px 12px;
+  }
+  .counter-cell{
+    background: var(--white);
+    border-radius: 18px;
+    padding: 18px 8px;
+    box-shadow: 0 8px 24px -12px rgba(192, 92, 107, 0.25);
+  }
+  .counter-num{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(26px, 7vw, 34px);
+    color: var(--rose-deep);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .counter-label{
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-soft);
+    letter-spacing: 0.03em;
+  }
+  .counter-caption{
+    margin-top: 32px;
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+
+  .letter-heading{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(26px, 7vw, 32px);
+    color: var(--rose-deep);
+    margin-bottom: 28px;
+  }
+  .letter p{
+    font-size: 16.5px;
+    line-height: 1.85;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  .letter .signature{
+    margin-top: 32px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--rose-deep);
+  }
+
+  .timeline-heading{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(26px, 7vw, 32px);
+    color: var(--rose-deep);
+    margin-bottom: 40px;
+    text-align: center;
+  }
+  .timeline{
+    position: relative;
+    padding-left: 28px;
+  }
+  .timeline::before{
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--gold), var(--rose));
+  }
+  .t-item{
+    position: relative;
+    padding-bottom: 36px;
+  }
+  .t-item:last-child{ padding-bottom: 0; }
+  .t-item::before{
+    content: "";
+    position: absolute;
+    left: -28px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--rose-deep);
+    box-shadow: 0 0 0 4px var(--bg-soft);
+  }
+  .t-date{
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--rose-deep);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .t-title{
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .t-text{
+    font-size: 14.5px;
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
+
+  .gallery-heading{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(26px, 7vw, 32px);
+    color: var(--rose-deep);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .gallery-sub{
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-soft);
+    margin-bottom: 36px;
+  }
+  .gallery{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 16px;
+  }
+  .polaroid{
+    background: var(--white);
+    padding: 10px 10px 26px;
+    border-radius: 4px;
+    box-shadow: 0 10px 26px -14px rgba(74, 50, 53, 0.3);
+  }
+  .polaroid:nth-child(odd){ transform: rotate(-3deg); }
+  .polaroid:nth-child(even){ transform: rotate(2.5deg); }
+  .polaroid-frame{
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    border-radius: 2px;
+    background: linear-gradient(135deg, var(--bg-soft), var(--rose) 140%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px dashed rgba(192, 92, 107, 0.4);
+  }
+  .polaroid-frame img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .polaroid-frame svg{
+    width: 34px;
+    height: 34px;
+    opacity: 0.5;
+  }
+  .polaroid-cap{
+    margin-top: 10px;
+    text-align: center;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+
+  .finale{
+    text-align: center;
+    padding-bottom: 60px;
+  }
+  .finale-line{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(24px, 7vw, 30px);
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .finale-line strong{
+    color: var(--rose-deep);
+    font-weight: 600;
+    font-style: normal;
+  }
+  .finale-sign{
+    margin-top: 28px;
+    font-size: 14px;
+    color: var(--text-soft);
+    letter-spacing: 0.03em;
+  }
+
+  .wish-container {
+    margin-top: 48px;
+    text-align: center;
+  }
+  .wish-btn {
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose));
+    color: var(--white);
+    border: none;
+    padding: 16px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Manrope', sans-serif;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(192, 92, 107, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wish-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 12px 24px rgba(192, 92, 107, 0.45);
+  }
+  .wish-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* Модальное окно */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(74, 50, 53, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 36px 28px 32px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    transform: scale(0.85) translateY(20px);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .modal-overlay.active .modal-card {
+    transform: scale(1) translateY(0);
+  }
+  .modal-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+  }
+  .modal-title {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--rose-deep);
+    margin-bottom: 16px;
+  }
+  .modal-text {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 28px;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close-btn {
+    background: var(--bg-soft);
+    color: var(--rose-deep);
+    border: none;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .modal-close-btn:hover {
+    background: var(--rose);
+    color: var(--white);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgLayer"></div>
+
+<div class="page">
+
+  <section class="hero">
+    <div class="hero-eyebrow">признание</div>
+    <h1 class="hero-title display">Я люблю тебя</h1>
+    <p class="hero-sub">с 22 февраля 2022 года и с каждой секундой чуточку сильнее, чем за секунду до этого</p>
+    <div class="hero-scroll"><span>↓</span>пролистай вниз</div>
+  </section>
+
+  <section class="counter-section" id="sec-counter">
+    <div class="heartbeat">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 21s-7.5-4.7-10-9.3C0.3 8.1 2 4.5 5.6 4.1c2.1-.2 3.6 1 6.4 3.9 2.8-2.9 4.3-4.1 6.4-3.9C22 4.5 23.7 8.1 22 11.7 19.5 16.3 12 21 12 21z" fill="#C05C6B"/>
+      </svg>
+    </div>
+    <div class="counter-heading display">Вот уже сколько мы вместе</div>
+    <div class="counter-since">с 22 февраля 2022, 22:22</div>
+
+    <div class="counter-grid">
+      <div class="counter-cell"><div class="counter-num" id="c-years">0</div><div class="counter-label">лет</div></div>
+      <div class="counter-cell"><div class="counter-num" id="c-months">0</div><div class="counter-label">месяцев</div></div>
+      <div class="counter-cell"><div class="counter-num" id="c-days">0</div><div class="counter-label">дней</div></div>
+      <div class="counter-cell"><div class="counter-num" id="c-hours">0</div><div class="counter-label">часов</div></div>
+      <div class="counter-cell"><div class="counter-num" id="c-mins">0</div><div class="counter-label">минут</div></div>
+      <div class="counter-cell"><div class="counter-num" id="c-secs">0</div><div class="counter-label">секунд</div></div>
+    </div>
+
+    <div class="counter-caption">...и каждая из этих секунд была счастьем</div>
+  </section>
+
+  <section class="letter" id="sec-letter">
+    <h2 class="letter-heading display">Письмо</h2>
+    <p>Знаешь, за четыре года можно привыкнуть почти ко всему. Но я так и не привык просыпаться и понимать, что ты у меня есть и ты помнишь обо мне. Каждый раз это ощущается как маленькое везение, которое почему-то выпадает мне снова и снова.</p>
+    <p>Я помню нас совсем разными - теми, кто только начинал узнавать друг друга, и теми, кто уже может промолчать в одной комнате и почувствовать себя ближе, чем от тысячи слов. Мы меняемся и взрослеем. Иногда спорим о ерунде. Но что бы ни происходило, я всегда хотел проходить через это именно с тобой - не потому что так правильно, а потому что рядом с тобой мне намного легче и комфортнее.</p>
+    <p>Ты умеешь слушать так, что я сам начинаю лучше понимать себя. И умеешь смеяться так, что я готов повторять одну и ту же шутку еще много раз, лишь бы услышать твой смех снова, ведь ты знаешь ради чего я шучу).</p>
+    <p>спасибо, что ты есть. Спасибо, что ты со мной.</p>
+    <div class="signature">— и это только начало.</div>
+  </section>
+
+  <section id="sec-timeline">
+    <h2 class="timeline-heading display">Наша история</h2>
+    <div class="timeline">
+      <div class="t-item">
+        <div class="t-date">22.02.2022, 22:22</div>
+        <div class="t-title display">Всё началось</div>
+        <div class="t-text">Момент, с которого мы считаем время вместе.</div>
+      </div>
+
+      <div class="t-item">
+        <div class="t-date">27 ноября 2021</div>
+        <div class="t-title display">Первая встреча</div>
+        <div class="t-text">Встретились на Лагерном возле какого-то памятника. Ты была в розовой куртке с меховым капюшоном, которой ты стесняешься по сей день, а я в какой-то странной куртке</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">15 ноября 2021</div>
+        <div class="t-title display">Первое "я люблю тебя"</div>
+        <div class="t-text">Мы еще даже не видели друг друга в живую, а я уже к тебе с любовью, ахах)</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">23 февраля 2022</div>
+        <div class="t-title display">Первый поцелуй</div>
+        <div class="t-text">Спасибо огромное за тот набор вкусностей на 23!</div>
+      </div>
+      <div class="t-item">
+        <div class="t-date">20 сентября 20ХХ</div>
+        <div class="t-title display">Самый важный для меня день</div>
+        <div class="t-text">Этот день для меня наиболее важен и я постараюсь чтобы каждый год он был особенным</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-gallery">
+    <h2 class="gallery-heading display">Мы</h2>
+    <div class="gallery-sub">кадры нашей истории</div>
+    <div class="gallery">
+        <div class="polaroid">
+            <div class="polaroid-frame">
+                <img src="photo1.jpg" alt="">
+            </div>
+            <div class="polaroid-cap">Наше первое совместное фото</div>
+        </div>
+        <div class="polaroid">
+            <div class="polaroid-frame">
+                <img src="photo2.jpg" alt="">
+            </div>
+            <div class="polaroid-cap">Наш первый новый год вместе</div>
+        </div>
+        <div class="polaroid">
+            <div class="polaroid-frame">
+                <img src="photo3.jpg" alt="">
+            </div>
+            <div class="polaroid-cap">Этого не будет, я снят с учета</div>
+        </div>
+        <div class="polaroid">
+            <div class="polaroid-frame">
+                <img src="photo4.jpg" alt="">
+            </div>
+            <div class="polaroid-cap">Мое самое любимое фото, отдал бы за него все)</div>
+        </div>
+    </div>
+  </section>
+
+  <section class="finale" id="sec-finale">
+    <div class="finale-line display">Я люблю тебя.<br>Вчера. Сегодня. <strong>Всегда.</strong></div>
+    <div class="finale-sign">— твой 66</div>
+
+    <div class="wish-container">
+      <button class="wish-btn" id="getWishBtn">
+         Получить пожелание на день
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<div class="modal-overlay" id="wishModal">
+  <div class="modal-card">
+    <div class="modal-icon">💌</div>
+    <h3 class="modal-title">Пожелание для тебя</h3>
+    <p class="modal-text" id="wishText"></p>
+    <button class="modal-close-btn" id="closeWishBtn">Спасибо, хорошо!️</button>
+  </div>
+</div>
+
+<script>
+  const START = new Date("2022-02-22T22:22:00+07:00");
+
+  function updateCounter(){
+    const now = new Date();
+    let y = now.getFullYear() - START.getFullYear();
+    let mo = now.getMonth() - START.getMonth();
+    let d = now.getDate() - START.getDate();
+    let h = now.getHours() - START.getHours();
+    let mi = now.getMinutes() - START.getMinutes();
+    let s = now.getSeconds() - START.getSeconds();
+
+    if (s < 0) { s += 60; mi--; }
+    if (mi < 0) { mi += 60; h--; }
+    if (h < 0) { h += 24; d--; }
+    if (d < 0) {
+      mo--;
+      d += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    }
+    if (mo < 0) { mo += 12; y--; }
+
+    document.getElementById('c-years').textContent = y;
+    document.getElementById('c-months').textContent = mo;
+    document.getElementById('c-days').textContent = d;
+    document.getElementById('c-hours').textContent = String(h).padStart(2,'0');
+    document.getElementById('c-mins').textContent = String(mi).padStart(2,'0');
+    document.getElementById('c-secs').textContent = String(s).padStart(2,'0');
+  }
+  updateCounter();
+  setInterval(updateCounter, 1000);
+
+  const sections = document.querySelectorAll('section:not(.hero)');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+  sections.forEach(s => observer.observe(s));
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) {
+    const layer = document.getElementById('bgLayer');
+    const palette = ['#E8A6AC', '#E3C8A0', '#F3C7CC'];
+
+    for (let i = 0; i < 9; i++) {
+      const b = document.createElement('div');
+      b.className = 'bokeh';
+      const size = 60 + Math.random() * 120;
+      b.style.width = size + 'px';
+      b.style.height = size + 'px';
+      b.style.left = Math.random() * 100 + 'vw';
+      b.style.top = Math.random() * 100 + 'vh';
+      b.style.background = palette[i % palette.length];
+      b.style.animationDuration = (10 + Math.random() * 8) + 's';
+      b.style.animationDelay = (Math.random() * -10) + 's';
+      layer.appendChild(b);
+    }
+
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.background = palette[i % palette.length];
+      p.style.animationDuration = (12 + Math.random() * 10) + 's';
+      p.style.animationDelay = (Math.random() * -20) + 's';
+      layer.appendChild(p);
+    }
+  }
+
+  const wishes = [
+    "Пусть сегодняшний день принесет тебе столько же тепла, сколько ты даришь мне каждый день!",
+    "Не забудь сегодня улыбнуться - твоя улыбка делает этот мир намного лучше и красивее.",
+    "Желаю тебе легкости во всех делах и чтобы все задуманное получалось легко и приятно!",
+    "Помни: ты справляешься со всем отлично. Я верю в тебя и горжусь тобой!",
+    "Пусть сегодня случится маленькое волшебство или приятный сюрприз!",
+    "Желаю тебе вкусного кофе на завтрак, уютного настроения и ни одной причины для волнений!",
+    "Пусть твой день будет полным радости и вдохновения!",
+    "Сегодня отличный день, чтобы просто порадоваться моменту. Отдохни и помни, как сильно я тебя люблю!"
+  ];
+
+  const getWishBtn = document.getElementById('getWishBtn');
+  const wishModal = document.getElementById('wishModal');
+  const wishText = document.getElementById('wishText');
+  const closeWishBtn = document.getElementById('closeWishBtn');
+
+  getWishBtn.addEventListener('click', () => {
+    const randomIndex = Math.floor(Math.random() * wishes.length);
+    wishText.textContent = wishes[randomIndex];
+    wishModal.classList.add('active');
+  });
+
+  closeWishBtn.addEventListener('click', () => {
+    wishModal.classList.remove('active');
+  });
+
+  wishModal.addEventListener('click', (e) => {
+    if (e.target === wishModal) {
+      wishModal.classList.remove('active');
+    }
+  });
+</script>
+
+</body>
+</html>
